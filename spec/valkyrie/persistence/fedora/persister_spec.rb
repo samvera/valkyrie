@@ -64,6 +64,26 @@ RSpec.describe Valkyrie::Persistence::Fedora::Persister, :wipe_fedora do
         end
       end
 
+      context "when wiping a repository that only has a tombstone left" do
+        before do
+          class TombstoneResource < Valkyrie::Resource; end
+        end
+
+        after do
+          Object.send(:remove_const, :TombstoneResource)
+        end
+
+        it "removes the tombstone" do
+          persister.save(resource: TombstoneResource.new)
+          adapter.connection.delete(adapter.base_path)
+
+          persister.wipe!
+          new_persister = adapter.class.new(**fedora_adapter_config(base_path: "test_fed", fedora_version: version)).persister
+
+          expect(new_persister.save(resource: TombstoneResource.new).id).to be_present
+        end
+      end
+
       context "when given a Symbol" do
         before do
           raise 'persister must be set with `let(:persister)`' unless defined? persister
