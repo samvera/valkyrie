@@ -540,25 +540,9 @@ module Valkyrie::Persistence::Fedora
         # @return [Valkyrie::Persistence::Fedora::Persister::ModelConverter::Property]
         def result
           map_value(converted_value: RDF::Literal.new(
-            without_nil_values(value.value).to_json,
+            value.value.to_json,
             datatype: PermissiveSchema.valkyrie_json
           ))
-        end
-
-        private
-
-        # Drops nil Hash values at every level, as the Postgres and Solr adapters do when reading
-        # @param [Object] val
-        # @return [Object]
-        def without_nil_values(val)
-          case val
-          when Hash
-            val.each_with_object({}) { |(key, element), result| result[key] = without_nil_values(element) unless element.nil? }
-          when Array
-            val.map { |element| without_nil_values(element) }
-          else
-            val
-          end
         end
       end
 
