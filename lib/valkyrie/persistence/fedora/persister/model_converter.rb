@@ -524,8 +524,7 @@ module Valkyrie::Persistence::Fedora
         end
       end
 
-      # Class mapping Property objects for plain Hash values (those that are not
-      #   nested resources) using a typed RDF literal holding the Hash as JSON
+      # Convert hashes to JSON if there's no `internal_resource`
       class JSONValue < MappedFedoraValue
         FedoraValue.register(self)
 

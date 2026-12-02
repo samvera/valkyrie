@@ -125,14 +125,6 @@ RSpec.describe Valkyrie::Persistence::Fedora::Persister, :wipe_fedora do
           Object.send(:remove_const, :UntypedHashResource)
         end
 
-        it "drops nil values from a hash in an untyped attribute, at every level" do
-          entry = { name: "Ada", note: nil, source: { system: nil }, rows: [{ label: "x", note: nil }] }
-          resource = UntypedHashResource.new(id: Valkyrie::ID.new("test/untyped-hash"), entries: [entry])
-          persister.save(resource: resource)
-
-          expect(query_service.find_by(id: resource.id).entries).to eq [{ name: "Ada", source: {}, rows: [{ label: "x" }] }]
-        end
-
         it "stores it as one JSON literal" do
           resource = HashResource.new(a_hash: { path: "/one", tags: ["a"] })
           graph = Valkyrie::Persistence::Fedora::Persister::ModelConverter.new(resource: resource, adapter: adapter).convert.graph

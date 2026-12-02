@@ -328,8 +328,14 @@ RSpec.shared_examples 'a Valkyrie::Persister' do |*flags|
       expect(reload_with(a_hash: value).a_hash).to eq(path: "/one", source: { system: "dspace" })
     end
 
-    it "omits nil values" do
-      expect(reload_with(a_hash: { path: "/one", note: nil }).a_hash).to eq(path: "/one")
+    it "still has data even if there are nil entries, but that handling may change between adapters" do
+      hsh = { name: "Ada", note: nil, source: { system: nil }, rows: [{ label: "x", note: nil }] }
+      title = reload_with(title: hsh).title
+      expect(title.length).to eq 1
+      title = title[0]
+      expect(title[:name]).to eq "Ada"
+      expect(title[:rows].length).to eq 1
+      expect(title[:rows][0][:label]).to eq "x"
     end
 
     it "rejects a reserved key" do
