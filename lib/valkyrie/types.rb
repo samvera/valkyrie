@@ -50,13 +50,14 @@ module Valkyrie
       end
     end
 
-    # A Hash of JSON-like values, normalized so each adapter returns the same
-    # shape: keys are symbolized, and nil values and nil array elements are
-    # dropped at every level. Anything an adapter cannot store and read back
-    # unchanged is rejected.
+    # We provide a Hash type to help you  enforce certain data types and
+    # prevent most conflicts and edge cases you might run into from
+    # cross-adapter incompatibility. It drops nils and symbolizes keys, and
+    # enforces using only simple value types.
+    # 
+    # If you find yourself building a very complex hash, reach for nested
+    # objects instead, which have much more predictable behavior.
     module HashValue
-      # Keys the adapters treat as an ID, a URI, an RDF literal, or a nested
-      # resource.
       RESERVED_KEYS = [:id, :@id, :@value, :internal_resource].freeze
       JSON_PRIMITIVE_TYPES = [::String, ::Integer, ::Float, ::TrueClass, ::FalseClass].freeze
 
