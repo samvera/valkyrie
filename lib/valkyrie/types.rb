@@ -54,7 +54,7 @@ module Valkyrie
     # prevent most conflicts and edge cases you might run into from
     # cross-adapter incompatibility. It drops nils and symbolizes keys, and
     # enforces using only simple value types.
-    # 
+    #
     # If you find yourself building a very complex hash, reach for nested
     # objects instead, which have much more predictable behavior.
     module HashValue
