@@ -177,33 +177,22 @@ order of multiple values.
 attribute :authors, Valkyrie::Types::Array.meta(ordered: true)
 ```
 
-#### Hashes
+#### Supported Data Types
 
-An attribute can hold a Hash, or an array of them:
+The following data types are transparently handled by Valkyrie. This means you can store them mixed up in an array and expect to have them come back in the same form. The shared specs enforce that these properties are handled. Other data types may be usable via coercible dry-types (see Using Types), but are not explicitly supported.
 
-```
-attribute :source, Valkyrie::Types::Hash.optional
-attribute :aliases, Valkyrie::Types::Array.of(Valkyrie::Types::Hash).meta(ordered: true)
-```
-
-Like any other attribute, an array of hashes keeps its order and any duplicate entries only when declared
-with `ordered: true`.
-
-A Hash holds JSON-like values: strings, integers, floats, booleans, nested hashes, and arrays of these.
-Every adapter treats it the same way:
-
-* You get back what you put in. Arrays inside a Hash stay arrays, in order, even with one element.
-  Strings are not converted to other types.
-* Keys are symbols. String keys are converted to symbols when the Hash is assigned.
-* `nil` values and `nil` array elements are dropped.
-* These keys are reserved, because the adapters treat a hash containing one as an ID, a URI, an RDF
-  literal, or a nested resource: `id`, `@id`, `@value`, `internal_resource`.
-* Store IDs, URIs, RDF literals, and dates in a separate attribute with that type, not in a Hash.
-
-Assigning a Hash that breaks these rules raises a `Dry::Struct::Error`.
-
-Defining resource attributes is explained in greater detail on the [Using Types Wiki
-page](https://github.com/samvera/valkyrie/wiki/Using-Types).
+* RDF::URI
+* String
+* Integer
+* Float
+* DateTime
+* Boolean
+* RDF::Literal
+* Valkyrie::ID (Internal identifier)
+* Nested objects
+* Binaries in StorageAdapters
+* Hash
+  * Hashes are a complex data type. When possible we recommend you use nested objects which have much stronger guaruntees about cross-adapter data compatibility or how casting objects in nested hashes or arrays may behave. When using these, try to keep them as simple as possible and stick to data types supported by JSON serialization.
 
 ### Read and Write Data
 ```
