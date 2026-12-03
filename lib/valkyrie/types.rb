@@ -50,6 +50,49 @@ module Valkyrie
       end
     end
 
+    # We provide a Hash type to help you  enforce certain data types and
+    # prevent most conflicts and edge cases you might run into from
+    # cross-adapter incompatibility. It drops nils and symbolizes keys, and
+    # enforces using only simple value types.
+    #
+    # If you find yourself building a very complex hash, reach for nested
+    # objects instead, which have much more predictable behavior.
+    module HashValue
+      RESERVED_KEYS = [:id, :@id, :@value, :internal_resource].freeze
+      JSON_PRIMITIVE_TYPES = [::String, ::Integer, ::Float, ::TrueClass, ::FalseClass].freeze
+
+      def self.normalize(value)
+        case value
+        when ::Hash
+          value.each_with_object({}) do |(key, val), result|
+            result[normalize_key(key)] = normalize(val) unless val.nil?
+          end
+        when ::Array
+          value.compact.map { |val| normalize(val) }
+        else
+          raise ArgumentError, "#{value.inspect} is not a JSON-like value and cannot be stored in a Hash" unless json_primitive?(value)
+          value
+        end
+      end
+
+      # A Float can also be NaN or Infinity (for example 0.0 / 0.0), which JSON cannot
+      # represent; converting one to JSON writes null, so it would not read back.
+      def self.json_primitive?(value)
+        JSON_PRIMITIVE_TYPES.any? { |type| value.is_a?(type) } && !(value.is_a?(::Float) && !value.finite?)
+      end
+
+      def self.normalize_key(key)
+        raise ArgumentError, "#{key.inspect} is an invalid key for a Hash" unless key.is_a?(::String) || key.is_a?(::Symbol)
+        key = key.to_sym
+        raise ArgumentError, "#{key.inspect} is a reserved key and cannot be stored in a Hash" if RESERVED_KEYS.include?(key)
+        key
+      end
+    end
+
+    Hash = Dry::Types['nominal.hash'].constructor do |value|
+      value.is_a?(::Hash) ? HashValue.normalize(value) : value
+    end
+
     # Optimistic Lock Token
     OptimisticLockToken =
       Dry::Types::Nominal

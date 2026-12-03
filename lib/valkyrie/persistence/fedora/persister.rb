@@ -68,7 +68,11 @@ module Valkyrie::Persistence::Fedora
     # @see https://wiki.duraspace.org/display/FEDORA4x/RESTful+HTTP+API#RESTfulHTTPAPI-RedDELETEDeletearesource
     # @see Valkyrie::Logging for details concerning log suppression.
     def wipe!
-      connection.delete(base_path)
+      begin
+        connection.delete(base_path)
+      rescue ::Ldp::Gone
+        nil
+      end
       connection.delete("#{base_path}/fcr:tombstone")
     rescue => error
       Valkyrie.logger.debug("Failed to wipe Fedora for some reason: #{error}", logging_context: "Valkyrie::Persistence::Fedora::Persister#wipe") unless error.is_a?(::Ldp::NotFound)

@@ -21,7 +21,7 @@ services:
     volumes:
       fedora4:
     services:
-      image: samvera/fcrepo4:4.7.5
+      image: ghcr.io/samvera/fcrepo4:4.7.5
       command: /fedora-entrypoint.sh
       volumes:
       - fedora4:/data

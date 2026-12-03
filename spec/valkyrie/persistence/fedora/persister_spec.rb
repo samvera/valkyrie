@@ -64,6 +64,26 @@ RSpec.describe Valkyrie::Persistence::Fedora::Persister, :wipe_fedora do
         end
       end
 
+      context "when wiping a repository that only has a tombstone left" do
+        before do
+          class TombstoneResource < Valkyrie::Resource; end
+        end
+
+        after do
+          Object.send(:remove_const, :TombstoneResource)
+        end
+
+        it "removes the tombstone" do
+          persister.save(resource: TombstoneResource.new)
+          adapter.connection.delete(adapter.base_path)
+
+          persister.wipe!
+          new_persister = adapter.class.new(**fedora_adapter_config(base_path: "test_fed", fedora_version: version)).persister
+
+          expect(new_persister.save(resource: TombstoneResource.new).id).to be_present
+        end
+      end
+
       context "when given a Symbol" do
         before do
           raise 'persister must be set with `let(:persister)`' unless defined? persister
@@ -86,6 +106,32 @@ RSpec.describe Valkyrie::Persistence::Fedora::Persister, :wipe_fedora do
           resource = query_service.find_by(id: id)
           expect(resource).to be_persisted
           expect(resource.mode).to eq :read
+        end
+      end
+
+      context "when given a Hash" do
+        before do
+          class HashResource < Valkyrie::Resource
+            attribute :a_hash, Valkyrie::Types::Hash.optional
+          end
+
+          class UntypedHashResource < Valkyrie::Resource
+            attribute :entries
+          end
+        end
+
+        after do
+          Object.send(:remove_const, :HashResource)
+          Object.send(:remove_const, :UntypedHashResource)
+        end
+
+        it "stores it as one JSON literal" do
+          resource = HashResource.new(a_hash: { path: "/one", tags: ["a"] })
+          graph = Valkyrie::Persistence::Fedora::Persister::ModelConverter.new(resource: resource, adapter: adapter).convert.graph
+          objects = graph.query([nil, RDF::URI("http://example.com/predicate/a_hash"), nil]).objects
+
+          expect(objects.map(&:datatype)).to eq [Valkyrie::Persistence::Fedora::PermissiveSchema.valkyrie_json]
+          expect(JSON.parse(objects.first.value)).to eq("path" => "/one", "tags" => ["a"])
         end
       end
 

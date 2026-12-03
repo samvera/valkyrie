@@ -524,6 +524,28 @@ module Valkyrie::Persistence::Fedora
         end
       end
 
+      # Convert hashes to JSON if there's no `internal_resource`
+      class JSONValue < MappedFedoraValue
+        FedoraValue.register(self)
+
+        # Determines whether or not the value is a Property for a Hash without an internal_resource
+        # @param [Object] value
+        # @return [Boolean]
+        def self.handles?(value)
+          value.is_a?(Property) && value.value.is_a?(Hash) && !value.value[:internal_resource]
+        end
+
+        # Generates the Property for this Hash
+        # #<RDF::Literal:0x3fc8a104f570("{\"path\":\"/one\"}"^^<http://example.com/predicate/valkyrie_json>)>
+        # @return [Valkyrie::Persistence::Fedora::Persister::ModelConverter::Property]
+        def result
+          map_value(converted_value: RDF::Literal.new(
+            value.value.to_json,
+            datatype: PermissiveSchema.valkyrie_json
+          ))
+        end
+      end
+
       # Class mapping Property objects for value arrays
       class EnumerableValue < MappedFedoraValue
         FedoraValue.register(self)

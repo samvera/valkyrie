@@ -54,6 +54,7 @@ RSpec.describe Valkyrie::Persistence::Postgres::Persister do
       expect(orm_resource.metadata["single_value"]).to eq ["Test"]
     end
   end
+
   context "converting a DateTime" do
     before do
       raise 'persister must be set with `let(:persister)`' unless defined? persister

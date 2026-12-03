@@ -177,8 +177,22 @@ order of multiple values.
 attribute :authors, Valkyrie::Types::Array.meta(ordered: true)
 ```
 
-Defining resource attributes is explained in greater detail on the [Using Types Wiki
-page](https://github.com/samvera/valkyrie/wiki/Using-Types).
+#### Supported Data Types
+
+The following data types are transparently handled by Valkyrie. This means you can store them mixed up in an array and expect to have them come back in the same form. The shared specs enforce that these properties are handled. Other data types may be usable via coercible dry-types (see Using Types), but are not explicitly supported.
+
+* RDF::URI
+* String
+* Integer
+* Float
+* DateTime
+* Boolean
+* RDF::Literal
+* Valkyrie::ID (Internal identifier)
+* Nested objects
+* Binaries in StorageAdapters
+* Hash
+  * Hashes are a complex data type. When possible we recommend you use nested objects which have much stronger guaruntees about cross-adapter data compatibility or how casting objects in nested hashes or arrays may behave. When using these, try to keep them as simple as possible and stick to data types supported by JSON serialization.
 
 ### Read and Write Data
 ```
