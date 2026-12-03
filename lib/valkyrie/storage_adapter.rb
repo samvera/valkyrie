@@ -111,8 +111,11 @@ module Valkyrie
       def disk_path
         path = Pathname.new(tmp_file.path)
         if block_given?
-          yield path
-          clean_tmp_file
+          begin
+            yield path
+          ensure
+            clean_tmp_file
+          end
         else
           path
         end

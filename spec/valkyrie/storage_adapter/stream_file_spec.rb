@@ -19,6 +19,19 @@ RSpec.describe Valkyrie::StorageAdapter::StreamFile do
       end
       expect(File.exist?(disk_path)).to eq false
     end
+    it "returns the block's value" do
+      expect(file.disk_path { |f_path| File.read(f_path) }).to eq io.string
+    end
+    it "cleans up any tmp files when the block raises" do
+      disk_path = nil
+      expect do
+        file.disk_path do |f_path|
+          disk_path = f_path
+          raise "boom"
+        end
+      end.to raise_error("boom")
+      expect(File.exist?(disk_path)).to eq false
+    end
     it "cleans up tmp files when closing the reference" do
       path = file.disk_path
       file.close
