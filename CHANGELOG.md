@@ -1,3 +1,8 @@
+# v3.6.3 2026-12-03
+
+* Support Hash attribute values across adapters. ([tpendragon](https://github.com/tpendragon), [laritakr](https://github.com/laritakr))
+* Clean up StreamFile#disk_path tmp copy when the block raises. ([maxkadel](https://github.com/maxkadel))
+
 # v3.6.2 2026-10-30
 
 * Prevent disk adapter from reading/writing outside base path. ([tpendragon](https://github.com/tpendragon))
